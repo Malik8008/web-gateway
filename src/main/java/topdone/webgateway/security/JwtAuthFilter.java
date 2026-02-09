@@ -26,7 +26,6 @@ public class JwtAuthFilter implements WebFilter{
 
         String path = exchange.getRequest().getURI().getPath();
 
-        //bypass
         if (path.startsWith("/users/login") ||
                 path.startsWith("/users/refresh") ||
                 path.startsWith("/fallback")) {
@@ -50,20 +49,17 @@ public class JwtAuthFilter implements WebFilter{
                     .parseClaimsJws(token)
                     .getBody();
 
-            //expirationDate
             if (claims.getExpiration().before(new Date())) {
                 exchange.getResponse().setStatusCode(HttpStatus.UNAUTHORIZED);
                 return exchange.getResponse().setComplete();
             }
 
-            //subject
             String username = claims.getSubject();
             if (username == null || username.isEmpty()) {
                 exchange.getResponse().setStatusCode(HttpStatus.UNAUTHORIZED);
                 return exchange.getResponse().setComplete();
             }
 
-            //role
             String role = claims.get("role", String.class);
             if (role == null) {
                 exchange.getResponse().setStatusCode(HttpStatus.FORBIDDEN);
@@ -72,8 +68,8 @@ public class JwtAuthFilter implements WebFilter{
 
             ServerWebExchange mutatedExchange = exchange.mutate()
                     .request(builder -> {
-                        builder.header("X-Username", username);
-                        builder.header("X-Role", role);
+                        builder.header("Username", username);
+                        builder.header("Role", role);
                     })
                     .build();
 
