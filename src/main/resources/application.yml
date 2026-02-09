@@ -1,0 +1,23 @@
+server:
+  port: 8080
+
+jwt:
+  secret: cec22ae-04b9-4f44
+
+spring:
+  application:
+    name: api-gateway
+
+  cloud:
+    gateway:
+      routes:
+        - id: ms-user
+          uri: http://localhost:8081
+          predicates:
+            - Path=/**
+          filters:
+            - StripPrefix=1
+            - name: CircuitBreaker
+              args:
+                name: userCircuit
+                fallbackUri: forward:/fallback
