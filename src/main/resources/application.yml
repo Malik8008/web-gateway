@@ -14,10 +14,16 @@ spring:
         - id: ms-user
           uri: http://localhost:8081
           predicates:
-            - Path=/**
+            - Path=/ms-user/**, /v3/api-docs/ms-user/**
           filters:
             - StripPrefix=1
-            - name: CircuitBreaker
-              args:
-                name: userCircuit
-                fallbackUri: forward:/fallback
+
+springdoc:
+  enable-native-support: true
+  api-docs:
+    enabled: true
+  swagger-ui:
+    enabled: true
+    urls:
+      - name: "User Service"
+        url: /ms-user/v3/api-docs

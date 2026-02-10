@@ -2,6 +2,7 @@ package topdone.webgateway.security;
 
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
+import io.jsonwebtoken.security.Keys;
 import lombok.NonNull;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.annotation.Order;
@@ -13,6 +14,8 @@ import org.springframework.web.server.WebFilter;
 import org.springframework.web.server.WebFilterChain;
 import reactor.core.publisher.Mono;
 
+import javax.crypto.SecretKey;
+import java.nio.charset.StandardCharsets;
 import java.util.Date;
 
 @Order(value = 2)
@@ -26,11 +29,14 @@ public class JwtAuthFilter implements WebFilter{
 
         String path = exchange.getRequest().getURI().getPath();
 
-        if (path.startsWith("/users/login") ||
-                path.startsWith("/users/refresh") ||
+        if (path.contains("/v3/api-docs") ||
+                path.contains("/swagger-ui") ||
+                path.contains("/webjars") ||
+                path.startsWith("/users/login") ||
                 path.startsWith("/fallback")) {
             return chain.filter(exchange);
         }
+
 
         String authHeader = exchange.getRequest()
                 .getHeaders()
@@ -44,8 +50,11 @@ public class JwtAuthFilter implements WebFilter{
         String token = authHeader.substring(7);
 
         try {
-            Claims claims = Jwts.parser()
-                    .setSigningKey(secretKey)
+            SecretKey key = Keys.hmacShaKeyFor(secretKey.getBytes(StandardCharsets.UTF_8));
+
+            Claims claims = Jwts.parserBuilder()
+                    .setSigningKey(key)
+                    .build()
                     .parseClaimsJws(token)
                     .getBody();
 
@@ -68,8 +77,8 @@ public class JwtAuthFilter implements WebFilter{
 
             ServerWebExchange mutatedExchange = exchange.mutate()
                     .request(builder -> {
-                        builder.header("Username", username);
-                        builder.header("Role", role);
+                        builder.header("X-Username", username);
+                        builder.header("X-Role", role);
                     })
                     .build();
 
