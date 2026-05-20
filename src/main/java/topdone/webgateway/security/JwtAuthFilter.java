@@ -33,6 +33,7 @@ public class JwtAuthFilter implements WebFilter{
                 path.contains("/swagger-ui") ||
                 path.contains("/webjars") ||
                 path.startsWith("/users/login") ||
+                path.endsWith("favicon.ico") ||
                 path.startsWith("/fallback")) {
             return chain.filter(exchange);
         }
